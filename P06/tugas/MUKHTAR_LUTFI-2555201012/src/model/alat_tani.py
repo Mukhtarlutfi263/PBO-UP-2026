@@ -5,6 +5,7 @@
 class AlatTani:
     """Kelas induk yang menyimpan data umum alat pertanian."""
 
+    PEMISAH_BARIS = ","
     TARIF_MINIMUM = 10_000
     TARIF_MAKSIMUM = 5_000_000
 

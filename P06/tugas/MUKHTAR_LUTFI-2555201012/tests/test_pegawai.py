@@ -73,7 +73,7 @@ def test_gaji_pokok_nol_ditolak() -> None:
 
 def test_gaji_pokok_bukan_bilangan_bulat_ditolak() -> None:
     with pytest.raises(TypeError):
-        Pegawai("001", "Andi", 150_000.5)
+        Pegawai("001", "Andi", 150_000.5)  # type: ignore[arg-type]
 
 
 def test_jumlah_hari_nol_ditolak() -> None:
