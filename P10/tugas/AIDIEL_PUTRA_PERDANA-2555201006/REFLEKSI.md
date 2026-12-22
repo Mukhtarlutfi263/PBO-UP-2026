@@ -1,0 +1,7 @@
+# Refleksi Pembelajaran Pertemuan 10: Eksepsi dan Penanganan Kegagalan
+
+Pada Pertemuan 10 ini, saya belajar cara merancang penolakan error yang lebih jelas dengan membuat kelas eksepsi sendiri (`SipalaError`) yang dibagi menjadi dua cabang utama. Cabang pertama adalah `DataTidakValid` untuk kesalahan bentuk masukan seperti salah ketik tarif atau NIK, yang sengaja tetap mewarisi `ValueError` supaya kode dan pengujian lama tetap berjalan normal. Cabang kedua adalah `AturanUsahaDilanggar` untuk masukan yang formatnya sudah benar tetapi melanggar aturan usaha, seperti memasukkan alat yang sama dua kali atau mengubah transaksi yang sudah selesai.
+
+Saya juga mempelajari tiga kebiasaan penting saat menangani error di Python. Pertama, error tidak boleh ditelan diam-diam memakai `except Exception: pass` karena kegagalan akan hilang tanpa jejak. Kedua, saat mengubah error bawaan menjadi eksepsi buatan sendiri, kita perlu memakai `raise ... from` agar penyebab aslinya tidak hilang saat ditelusuri. Ketiga, urutan blok `except` wajib disusun dari jenis error yang paling khusus di atas menuju yang paling umum di bawah, karena Python memeriksa dari atas dan langsung memakai cabang pertama yang cocok.
+
+Terakhir, saya belajar membuat *context manager* pada proses transaksi agar data tidak tertinggal setengah jadi ketika terjadi kegagalan di tengah jalan. Jika ada langkah yang ditolak, keadaan transaksi langsung dikembalikan seperti semula lalu error-nya tetap diteruskan ke atas dengan `raise` supaya pemanggil tahu bahwa proses tersebut gagal.

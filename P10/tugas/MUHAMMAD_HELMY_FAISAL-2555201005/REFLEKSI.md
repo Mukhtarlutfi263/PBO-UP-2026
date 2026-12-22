@@ -1,0 +1,5 @@
+# Refleksi Pertemuan 10
+
+Di pertemuan 10 ini saya belajar cara memisahkan penolakan error berdasarkan penyebabnya menggunakan hierarki `SipalaError`, bukan lagi menyamaratakan semuanya dengan `ValueError`. Kesalahan format masukan seperti tarif atau NIK yang keliru dikelompokkan ke cabang `DataTidakValid` yang tetap mewarisi `ValueError` agar pengujian lama tetap jalan, sedangkan pelanggaran aturan seperti alat kembar atau transaksi terkunci dipisahkan ke cabang `AturanUsahaDilanggar`. Dengan pemisahan ini, program bisa membedakan apakah pengguna cukup diminta mengetik ulang data atau diberi penjelasan mengenai aturan yang dilanggar.
+
+Saya juga mempraktikkan penggunaan `raise ... from` agar penyebab error asli tidak hilang saat mengubah pesan kegagalan, menyusun urutan cabang `except` dari yang paling khusus ke paling umum supaya tidak tertangkap induknya lebih dulu, serta menghindari kebiasaan menelan error dengan `try-except-pass` agar kegagalan tidak hilang tanpa jejak. Terakhir, saya membuat `context manager` pada transaksi sewa untuk menjamin data otomatis kembali ke keadaan semula jika proses penambahan beberapa alat gagal di tengah jalan.

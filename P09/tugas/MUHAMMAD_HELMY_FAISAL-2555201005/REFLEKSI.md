@@ -1,0 +1,5 @@
+# Refleksi Praktikum Pertemuan 9
+
+Pada praktikum Pertemuan 9, saya belajar cara merapikan struktur kode tanpa mengubah hasil perhitungan tarif sewa alat. Dengan menjadikan `AlatTani` sebagai kelas abstrak (`abc.ABC`), kelas induk tidak lagi bisa dibuat objeknya secara langsung, dan kelas turunan yang lupa mengisi method wajib akan langsung ketahuan saat objek dibuat. Selain itu, rumus perhitungan `biaya_sewa` cukup ditulis sekali di kelas induk sehingga kode di kelas turunan menjadi lebih ringkas.
+
+Saya juga belajar memakai `typing.Protocol` lewat kontrak `Sewaan` agar objek di luar turunan `AlatTani` seperti `GerobakDorong` tetap bisa masuk ke daftar harga dan dicek oleh `mypy`, meskipun harus tetap hati-hati karena `Protocol` bisa terpenuhi secara kebetulan oleh kelas lain. Terakhir, penggunaan `Enum` pada `StatusSewa` membantu mencegah salah ketik status transaksi sekaligus menolak penambahan alat pada transaksi yang sudah selesai atau batal.

@@ -1,0 +1,7 @@
+# Refleksi Praktikum Pertemuan 7
+
+Pada praktikum P07 ini saya belajar bahwa menghitung biaya dengan rantai percabangan `if-elif` dan `isinstance` sangat berbahaya, karena saat ada jenis alat baru seperti `Penggiling`, cabang `else` akan menghitungnya secara diam-diam tanpa memunculkan error sehingga nominalnya keliru. Masalah tersebut teratasi dengan polimorfisme pada `DaftarHarga`, di mana program cukup memanggil `alat.biaya_sewa(jumlah_hari)` secara seragam tanpa perlu mengecek jenis kelas dan tanpa mengubah kode yang sudah ada ketika alat baru ditambahkan.
+
+Saya juga memahami perbandingan tingkat pengecekan tipe antara `list[object]` dan `list[AlatTani]`. Pendekatan *duck typing* (`list[object]`) memang fleksibel, tetapi kesalahan parameter method seperti pada `GerobakSewaan` baru ketahuan saat program dijalankan, sedangkan `list[AlatTani]` membuat `mypy` langsung menangkap ketidakcocokan tipe sebelum program dieksekusi.
+
+Selain itu, saya mempraktikkan pernyataan `match` di `PerintahKonsol` untuk mencocokkan bentuk perintah beserta penjaga `if` dan `*_`, bukan untuk mencocokkan nama kelas. Untuk tipe bawaan Python seperti `int`, `float`, dan `list` yang tidak bisa diubah langsung, saya menggunakan `@singledispatch` pada `format_nilai.py` sebagai pengganti *method overloading*, lalu membuktikan fleksibilitas polimorfisme lewat `pytest` dengan membuat kelas alat baru langsung di dalam fungsi uji.

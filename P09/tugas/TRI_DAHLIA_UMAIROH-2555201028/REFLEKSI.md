@@ -1,0 +1,9 @@
+# Refleksi Praktikum P09
+
+Pada praktikum P09, saya mempelajari konsep **Abstract Base Class (ABC), Protocol, dan Enum** dalam pemrograman berorientasi objek. Dari praktikum ini, saya memahami bahwa ABC digunakan untuk membuat kelas dasar abstrak yang memiliki method wajib untuk diimplementasikan oleh kelas turunannya. Sementara itu, Protocol digunakan untuk menetapkan suatu kontrak berdasarkan kesesuaian atribut dan method, tanpa mengharuskan kelas memiliki hubungan pewarisan.
+
+Selain itu, saya mempelajari penggunaan Enum untuk membatasi nilai yang dapat digunakan dalam suatu atribut. Pada proyek P09, saya menerapkan `StatusSewa` untuk mengatur status transaksi penyewaan, seperti dipesan, berjalan, selesai, dan batal. Dengan demikian, penggunaan nilai status menjadi lebih teratur dan mengurangi risiko kesalahan penulisan.
+
+Selama pengerjaan, kesulitan yang saya alami adalah memahami perbedaan kontrak nominal pada ABC dan kontrak struktural pada Protocol. Saya juga perlu menyesuaikan pengujian yang sudah ada setelah kelas `AlatTani` diubah menjadi kelas abstrak. Untuk mengatasinya, saya memeriksa kembali implementasi kelas turunan, memperbaiki pengujian, serta menjalankan `pytest`, `mypy`, dan pemeriksa disiplin PBO.
+
+Berdasarkan praktikum ini, saya menyimpulkan bahwa program yang baik tidak hanya harus menghasilkan keluaran yang benar, tetapi juga perlu memiliki struktur yang jelas, kontrak yang sesuai, dan pengujian yang memadai. Ke depannya, saya ingin lebih memahami cara menguji kesesuaian perilaku suatu kelas yang menggunakan Protocol agar tidak hanya memenuhi persyaratan struktur, tetapi juga sesuai dengan tujuan sistem.
