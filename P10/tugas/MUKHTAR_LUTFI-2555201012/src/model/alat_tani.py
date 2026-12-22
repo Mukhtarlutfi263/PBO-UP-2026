@@ -1,9 +1,17 @@
 """Model domain: alat yang disewakan UPJA."""
 
-from typing import Final
+from abc import ABC, abstractmethod
+from typing import Final, Self
+
+from src.model.galat import (
+    BarisPendataanRusak,
+    DataTidakValid,
+    HariTidakValid,
+    TarifTidakValid,
+)
 
 
-class AlatTani:
+class AlatTani(ABC):
     """Satu unit alat pertanian beserta tarif hariannya."""
 
     TARIF_MINIMUM: Final[int] = 10_000
@@ -14,8 +22,13 @@ class AlatTani:
     _jumlah_terdaftar: int = 0
 
     def __init__(self, kode: str, nama: str, tarif_harian: int) -> None:
-        self._kode = kode
-        self._nama = nama
+        if not kode.strip():
+            raise DataTidakValid("Kode alat tidak boleh kosong.")
+        if not nama.strip():
+            raise DataTidakValid("Nama alat tidak boleh kosong.")
+
+        self._kode = kode.strip()
+        self._nama = nama.strip()
         self._tarif_harian = 0
         self.tarif_harian = tarif_harian
 
@@ -27,9 +40,7 @@ class AlatTani:
         return (
             isinstance(nilai, int)
             and not isinstance(nilai, bool)
-            and AlatTani.TARIF_MINIMUM
-            <= nilai
-            <= AlatTani.TARIF_MAKSIMUM
+            and AlatTani.TARIF_MINIMUM <= nilai <= AlatTani.TARIF_MAKSIMUM
         )
 
     @staticmethod
@@ -37,27 +48,35 @@ class AlatTani:
         """Mengubah angka menjadi format mata uang rupiah."""
         return "Rp" + f"{nilai:,}".replace(",", ".")
 
+    @staticmethod
+    def baca_rupiah(teks: str) -> int:
+        """Mengubah teks rupiah menjadi bilangan bulat."""
+        try:
+            nilai = teks.strip().replace("Rp", "").replace("rp", "")
+            nilai = nilai.replace(".", "").replace(" ", "")
+            return int(nilai)
+        except ValueError as penyebab:
+            raise TarifTidakValid(
+                f"Format tarif tidak valid: {teks!r}."
+            ) from penyebab
+
     @classmethod
     def jumlah_terdaftar(cls) -> int:
         """Mengembalikan jumlah objek AlatTani yang telah dibuat."""
         return cls._jumlah_terdaftar
 
     @classmethod
-    def dari_baris_csv(cls, baris: str) -> AlatTani:
-        """Membuat objek AlatTani dari satu baris data."""
+    def dari_baris_csv(cls, baris: str) -> Self:
+        """Membuat objek alat dari satu baris data CSV."""
         bagian = baris.strip().split(cls.PEMISAH_BARIS)
 
         if len(bagian) != cls.JUMLAH_BAGIAN_CSV:
-            raise ValueError(
+            raise BarisPendataanRusak(
                 "Baris CSV harus berisi kode, nama, dan tarif harian."
             )
 
         kode, nama, tarif_teks = bagian
-
-        try:
-            tarif = int(tarif_teks.strip())
-        except ValueError:
-            raise ValueError("Tarif harian harus berupa angka.") from None
+        tarif = cls.baca_rupiah(tarif_teks)
 
         return cls(kode.strip(), nama.strip(), tarif)
 
@@ -76,7 +95,7 @@ class AlatTani:
     @tarif_harian.setter
     def tarif_harian(self, nilai: int) -> None:
         if not self.tarif_wajar(nilai):
-            raise ValueError(
+            raise TarifTidakValid(
                 "Tarif harus antara "
                 f"{self.format_rupiah(self.TARIF_MINIMUM)} dan "
                 f"{self.format_rupiah(self.TARIF_MAKSIMUM)}."
@@ -84,17 +103,37 @@ class AlatTani:
 
         self._tarif_harian = nilai
 
-    def biaya_sewa(self, jumlah_hari: int) -> int:
-        """Menghitung biaya sewa berdasarkan jumlah hari."""
+    def hari_ditagih(self, jumlah_hari: int) -> int:
+        """Mengembalikan jumlah hari yang digunakan untuk perhitungan."""
+        if not isinstance(jumlah_hari, int) or isinstance(jumlah_hari, bool):
+            raise TypeError("Jumlah hari harus berupa bilangan bulat.")
         if jumlah_hari < 0:
-            raise ValueError("Jumlah hari tidak boleh negatif.")
+            raise HariTidakValid("Jumlah hari tidak boleh negatif.")
 
-        return self._tarif_harian * jumlah_hari
+        return jumlah_hari
+
+    @abstractmethod
+    def biaya_tambahan(self, jumlah_hari: int) -> int:
+        """Menghitung biaya tambahan sesuai jenis alat."""
+
+    @abstractmethod
+    def syarat_pemakaian(self) -> str:
+        """Mengembalikan syarat penggunaan alat."""
+
+    def biaya_sewa(self, jumlah_hari: int) -> int:
+        """Menghitung tarif dasar dan biaya tambahan penyewaan."""
+        hari = self.hari_ditagih(jumlah_hari)
+        return self._tarif_harian * hari + self.biaya_tambahan(hari)
 
     def denda_keterlambatan(self, hari_terlambat: int) -> int:
         """Menghitung denda berdasarkan jumlah hari keterlambatan."""
+        if (
+            not isinstance(hari_terlambat, int)
+            or isinstance(hari_terlambat, bool)
+        ):
+            raise TypeError("Hari keterlambatan harus berupa bilangan bulat.")
         if hari_terlambat < 0:
-            raise ValueError("Hari keterlambatan tidak boleh negatif.")
+            raise HariTidakValid("Hari keterlambatan tidak boleh negatif.")
 
         denda_per_hari = (
             self._tarif_harian * self.PERSEN_DENDA_HARIAN // 100
@@ -107,3 +146,21 @@ class AlatTani:
             f"[{self.kode}] {self.nama} — "
             f"{self.format_rupiah(self.tarif_harian)}/hari"
         )
+
+    def __str__(self) -> str:
+        return self.keterangan()
+
+    def __repr__(self) -> str:
+        return (
+            f"{type(self).__name__}("
+            f"kode={self.kode!r}, nama={self.nama!r}, "
+            f"tarif_harian={self.tarif_harian!r})"
+        )
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, AlatTani):
+            return NotImplemented
+        return self.kode == other.kode
+
+    def __hash__(self) -> int:
+        return hash(self.kode)
