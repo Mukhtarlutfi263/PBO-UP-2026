@@ -61,3 +61,22 @@ def test_perintah_tanpa_spasi_yang_benar() -> None:
 
 def test_spasi_perintah_tetap_diterima() -> None:
     assert terjemahkan_perintah("  daftar 5  ") == ("daftar", "5")
+
+def test_perintah_harga_valid() -> None:
+    assert terjemahkan_perintah("harga PA-01 2") == ("harga", "PA-01", "2")
+
+
+def test_perintah_harga_mengubah_kode_ke_huruf_besar() -> None:
+    assert terjemahkan_perintah("harga pa-01 2") == ("harga", "PA-01", "2")
+
+
+def test_perintah_harga_menolak_jumlah_hari_nol() -> None:
+    assert terjemahkan_perintah("harga PA-01 0") == ("perintah_tidak_valid",)
+
+
+def test_perintah_termurah_valid() -> None:
+    assert terjemahkan_perintah("termurah 2") == ("termurah", "2")
+
+
+def test_perintah_termurah_menolak_hari_tidak_valid() -> None:
+    assert terjemahkan_perintah("termurah dua") == ("perintah_tidak_valid",)
